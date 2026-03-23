@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>あかちゃんカレンダー 🍼</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #FFB3BA;
+      --pink-light: #FFE4E8;
+      --mint: #B5EAD7;
+      --mint-light: #E0F7EF;
+      --peach: #FFDAC1;
+      --lavender: #C7CEEA;
+      --lavender-light: #EEF0FB;
+      --yellow: #FFF3B0;
+      --bg: #FFF8F9;
+      --card: #FFFFFF;
+      --text: #5C4B51;
+      --text-mid: #7A6870;
+      --text-light: #B0959C;
+      --border: #F5E8EB;
+      --shadow: 0 4px 20px rgba(200, 150, 160, 0.12);
+      --shadow-strong: 0 8px 30px rgba(200, 150, 160, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* ─── SETUP SCREEN ─── */
+    #setup-screen {
+      min-height: 100vh;
+      padding: 40px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .setup-hero {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .setup-hero .hero-emoji {
+      font-size: 72px;
+      line-height: 1;
+      margin-bottom: 12px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .setup-hero h1 {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .setup-hero h1 span {
+      color: #E885A0;
+    }
+
+    .setup-hero p {
+      font-size: 14px;
+      color: var(--text-light);
+      margin-top: 6px;
+    }
+
+    .setup-card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-strong);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-mid);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--pink);
+    }
+
+    /* Date mode toggle */
+    .date-toggle {
+      display: flex;
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 10px;
+    }
+
+    .date-toggle button {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      color: var(--text-light);
+    }
+
+    .date-toggle button.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(200,150,160,0.2);
+    }
+
+    /* Gender selection */
+    .gender-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .gender-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 8px;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.2s;
+      gap: 6px;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .gender-btn .gender-emoji { font-size: 28px; }
+    .gender-btn .gender-label { font-size: 12px; font-weight: 700; color: var(--text-mid); }
+
+    .gender-btn.selected-boy {
+      border-color: #7EB8F7;
+      background: #EEF6FF;
+    }
+
+    .gender-btn.selected-girl {
+      border-color: var(--pink);
+      background: var(--pink-light);
+    }
+
+    .gender-btn.selected-unknown {
+      border-color: var(--lavender);
+      background: var(--lavender-light);
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #F891A8, #E05F82);
+      border: none;
+      border-radius: 20px;
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 6px 20px rgba(224, 95, 130, 0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 0.5px;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(224, 95, 130, 0.5);
+    }
+
+    .start-btn:active { transform: translateY(0); }
+
+    /* ─── MAIN APP ─── */
+    #main-app { display: none; min-height: 100vh; padding-bottom: 90px; }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #FDDEE8 0%, #F9EEF5 50%, #EEF0FB 100%);
+      padding: 50px 24px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-header::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 160px; height: 160px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 50%;
+    }
+
+    .app-header::after {
+      content: '';
+      position: absolute;
+      bottom: -20px; left: -20px;
+      width: 100px; height: 100px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .baby-avatar {
+      width: 72px;
+      height: 72px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 4px 16px rgba(200, 150, 160, 0.25);
+      flex-shrink: 0;
+    }
+
+    .header-info h2 {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .header-info .age-badge {
+      display: inline-block;
+      background: white;
+      color: #E05F82;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-top: 4px;
+      box-shadow: 0 2px 8px rgba(200,150,160,0.2);
+    }
+
+    .header-info .date-text {
+      font-size: 12px;
+      color: var(--text-mid);
+      margin-top: 4px;
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      display: flex;
+      gap: 10px;
+      padding: 16px 24px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-chip {
+      flex: 1;
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-chip .stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+      display: block;
+    }
+
+    .stat-chip .stat-lbl {
+      font-size: 10px;
+      color: var(--text-light);
+      font-weight: 700;
+    }
+
+    /* Tab navigation */
+    .tab-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 16px 16px;
+      gap: 4px;
+      z-index: 100;
+      box-shadow: 0 -4px 20px rgba(200,150,160,0.1);
+    }
+
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 14px;
+      transition: background 0.2s;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .tab-btn .tab-icon { font-size: 22px; }
+    .tab-btn .tab-label { font-size: 10px; font-weight: 700; color: var(--text-light); }
+
+    .tab-btn.active {
+      background: var(--pink-light);
+    }
+
+    .tab-btn.active .tab-label { color: #E05F82; }
+
+    /* Tab content */
+    .tab-content { display: none; padding: 20px 16px; }
+    .tab-content.active { display: block; }
+
+    /* Section headers */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-badge {
+      background: var(--pink-light);
+      color: #E05F82;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    /* ─── TIMELINE ─── */
+    .timeline-date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      border-radius: 20px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .date-nav-btn {
+      width: 36px; height: 36px;
+      border: none;
+      background: var(--bg);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .date-nav-btn:hover { background: var(--pink-light); }
+
+    .date-nav-label {
+      text-align: center;
+    }
+
+    .date-nav-label .day-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .date-nav-label .day-sub {
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .timeline-list::before {
+      content: '';
+      position: absolute;
+      left: 43px;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--pink-light), var(--mint-light));
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      position: relative;
+    }
+
+    .timeline-time {
+      width: 44px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-light);
+      flex-shrink: 0;
+    }
+
+    .timeline-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      z-index: 1;
+      box-shadow: 0 2px 8px rgba(200,150,160,0.2);
+    }
+
+    .timeline-dot.milk { background: var(--peach); }
+    .timeline-dot.diaper-pee { background: var(--mint-light); }
+    .timeline-dot.diaper-poo { background: var(--yellow); }
+
+    .timeline-info {
+      flex: 1;
+    }
+
+    .timeline-info .tl-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .timeline-info .tl-sub {
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    .timeline-item.current .timeline-dot {
+      box-shadow: 0 0 0 3px #E05F82, 0 4px 12px rgba(224, 95, 130, 0.4);
+    }
+
+    .timeline-item.past .timeline-dot {
+      opacity: 0.4;
+    }
+
+    .timeline-item.past .timeline-time,
+    .timeline-item.past .timeline-info {
+      opacity: 0.5;
+    }
+
+    .now-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      position: relative;
+    }
+
+    .now-line {
+      position: absolute;
+      left: 44px;
+      right: 0;
+      height: 2px;
+      background: #E05F82;
+    }
+
+    .now-label {
+      width: 44px;
+      text-align: right;
+      font-size: 11px;
+      font-weight: 800;
+      color: #E05F82;
+      flex-shrink: 0;
+    }
+
+    /* ─── EVENTS ─── */
+    .event-card {
+      background: white;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .event-emoji-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .event-card.upcoming .event-emoji-wrap { background: var(--pink-light); }
+    .event-card.soon .event-emoji-wrap { background: #FFF0E0; }
+    .event-card.future .event-emoji-wrap { background: var(--mint-light); }
+    .event-card.past .event-emoji-wrap { background: #F5F5F5; }
+    .event-card.past { opacity: 0.7; }
+
+    .event-body { flex: 1; }
+
+    .event-body .ev-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .event-body .ev-date {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .event-body .ev-desc {
+      font-size: 12px;
+      color: var(--text-mid);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .event-body .ev-warning {
+      background: #FFF3CD;
+      border-left: 3px solid #FFA726;
+      border-radius: 0 8px 8px 0;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #7A5C00;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .countdown-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-top: 6px;
+    }
+
+    .chip-soon { background: #FFE4CC; color: #E07820; }
+    .chip-upcoming { background: var(--pink-light); color: #E05F82; }
+    .chip-future { background: var(--mint-light); color: #3A9E76; }
+    .chip-past { background: #F0F0F0; color: #999; }
+
+    /* ─── CHECKLIST ─── */
+    .check-section {
+      margin-bottom: 20px;
+    }
+
+    .check-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background: white;
+      border-radius: 16px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .check-item:active { transform: scale(0.98); }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      margin-top: 1px;
+    }
+
+    .check-item.checked .check-box {
+      background: #B5EAD7;
+      border-color: #3A9E76;
+      color: #3A9E76;
+    }
+
+    .check-item.checked .check-text {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .check-content { flex: 1; }
+
+    .check-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .check-sub {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .check-week {
+      font-size: 10px;
+      font-weight: 700;
+      color: white;
+      background: var(--lavender);
+      padding: 2px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    .check-week.week-done { background: var(--mint); color: #3A9E76; }
+
+    /* Progress bar */
+    .progress-bar-wrap {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .progress-header span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-mid);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint), #3DD6A3);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+
+    .empty-state .empty-emoji { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; line-height: 1.6; }
+
+    /* Pregnancy mode banner */
+    .preg-banner {
+      background: linear-gradient(135deg, #FFF0E8, #FFE8F5);
+      border: 2px solid var(--peach);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .preg-banner .pb-emoji { font-size: 36px; margin-bottom: 8px; }
+    .preg-banner .pb-title { font-size: 16px; font-weight: 800; color: var(--text); }
+    .preg-banner .pb-sub { font-size: 13px; color: var(--text-mid); margin-top: 4px; }
+
+    .big-countdown {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 10px 0;
+    }
+
+    .big-countdown .num {
+      font-size: 48px;
+      font-weight: 900;
+      color: #E05F82;
+      line-height: 1;
+    }
+
+    .big-countdown .unit {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-mid);
+      align-self: flex-end;
+      padding-bottom: 8px;
+    }
+
+    /* Vaccine note */
+    .vaccine-note {
+      background: var(--lavender-light);
+      border-left: 4px solid var(--lavender);
+      border-radius: 0 12px 12px 0;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text-mid);
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    /* Reset button */
+    .reset-btn {
+      display: block;
+      margin: 0 auto;
+      padding: 10px 20px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    .reset-btn:hover { border-color: var(--pink); color: var(--text); }
+
+    /* Utility */
+    .mt-4 { margin-top: 16px; }
+    .text-center { text-align: center; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     SETUP SCREEN
+═══════════════════════════════════ -->
+<div id="setup-screen">
+  <div class="setup-hero">
+    <div class="hero-emoji">🍼</div>
+    <h1>あかちゃん<span>カレンダー</span></h1>
+    <p>出生日を入れるだけで、すべてのスケジュールをお知らせ</p>
+  </div>
+
+  <div class="setup-card">
+    <!-- Baby name -->
+    <div class="form-group">
+      <div class="form-label">👶 赤ちゃんのお名前（任意）</div>
+      <input type="text" id="baby-name-input" class="form-input" placeholder="まだ決まっていなくてもOK">
+    </div>
+
+    <!-- Date type toggle -->
+    <div class="form-group">
+      <div class="form-label">📅 日付を入力してください</div>
+      <div class="date-toggle">
+        <button id="toggle-birth" class="active" onclick="setDateMode('birth')">出生日</button>
+        <button id="toggle-due" onclick="setDateMode('due')">予定日</button>
+      </div>
+      <input type="date" id="date-input" class="form-input">
+      <p id="date-hint" style="font-size:11px; color: var(--text-light); margin-top:6px; padding-left:4px;"></p>
+    </div>
+
+    <!-- Gender -->
+    <div class="form-group">
+      <div class="form-label">🌈 性別</div>
+      <div class="gender-grid">
+        <button class="gender-btn" id="gender-boy" onclick="selectGender('boy')">
+          <span class="gender-emoji">👦</span>
+          <span class="gender-label">男の子</span>
+        </button>
+        <button class="gender-btn" id="gender-girl" onclick="selectGender('girl')">
+          <span class="gender-emoji">👧</span>
+          <span class="gender-label">女の子</span>
+        </button>
+        <button class="gender-btn" id="gender-unknown" onclick="selectGender('unknown')">
+          <span class="gender-emoji">🌟</span>
+          <span class="gender-label">まだ内緒</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="startApp()">はじめる ✨</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MAIN APP
+═══════════════════════════════════ -->
+<div id="main-app">
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="header-content">
+      <div class="baby-avatar" id="header-avatar">🍼</div>
+      <div class="header-info">
+        <h2 id="header-name">あかちゃん</h2>
+        <div class="age-badge" id="age-badge">生後 0 日</div>
+        <div class="date-text" id="header-date"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="stats-strip" id="stats-strip"></div>
+
+  <!-- Tab contents -->
+  <div id="tab-schedule" class="tab-content active"></div>
+  <div id="tab-events" class="tab-content"></div>
+  <div id="tab-checklist" class="tab-content"></div>
+
+  <!-- Bottom tab nav -->
+  <div class="tab-nav">
+    <button class="tab-btn active" id="nav-schedule" onclick="switchTab('schedule')">
+      <span class="tab-icon">📅</span>
+      <span class="tab-label">スケジュール</span>
+    </button>
+    <button class="tab-btn" id="nav-events" onclick="switchTab('events')">
+      <span class="tab-icon">🎉</span>
+      <span class="tab-label">イベント</span>
+    </button>
+    <button class="tab-btn" id="nav-checklist" onclick="switchTab('checklist')">
+      <span class="tab-icon">✅</span>
+      <span class="tab-label">準備リスト</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let state = {
+  name: '',
+  date: null,         // Date object
+  isDueDate: false,
+  gender: 'unknown',
+  checklistState: {}  // taskId -> boolean
+};
+
+let currentDateOffset = 0; // days from today for schedule view
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('akachan_state');
+    if (saved) {
+      const s = JSON.parse(saved);
+      state.name = s.name || '';
+      state.date = s.date ? new Date(s.date) : null;
+      state.isDueDate = s.isDueDate || false;
+      state.gender = s.gender || 'unknown';
+      state.checklistState = s.checklistState || {};
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('akachan_state', JSON.stringify({
+      name: state.name,
+      date: state.date ? state.date.toISOString() : null,
+      isDueDate: state.isDueDate,
+      gender: state.gender,
+      checklistState: state.checklistState
+    }));
+  } catch(e) {}
+}
+
+// ════════════════════════════════════════════
+// SETUP
+// ════════════════════════════════════════════
+let dateMode = 'birth';
+
+function setDateMode(mode) {
+  dateMode = mode;
+  document.getElementById('toggle-birth').classList.toggle('active', mode === 'birth');
+  document.getElementById('toggle-due').classList.toggle('active', mode === 'due');
+  const hint = document.getElementById('date-hint');
+  if (mode === 'due') {
+    hint.textContent = '予定日を入力すると、残り日数と妊娠中の準備リストが表示されます';
+  } else {
+    hint.textContent = '';
+  }
+}
+
+function selectGender(g) {
+  state.gender = g;
+  document.getElementById('gender-boy').className = 'gender-btn' + (g === 'boy' ? ' selected-boy' : '');
+  document.getElementById('gender-girl').className = 'gender-btn' + (g === 'girl' ? ' selected-girl' : '');
+  document.getElementById('gender-unknown').className = 'gender-btn' + (g === 'unknown' ? ' selected-unknown' : '');
+}
+
+function startApp() {
+  const nameVal = document.getElementById('baby-name-input').value.trim();
+  const dateVal = document.getElementById('date-input').value;
+
+  if (!dateVal) {
+    alert('日付を入力してください');
+    return;
+  }
+
+  state.name = nameVal;
+  state.date = new Date(dateVal + 'T00:00:00');
+  state.isDueDate = (dateMode === 'due');
+
+  // If due date is in the past, treat as birth date
+  if (state.isDueDate && state.date <= new Date()) {
+    state.isDueDate = false;
+  }
+
+  saveState();
+  renderApp();
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+}
+
+// ════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════
+function today() {
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  return d;
+}
+
+function getDaysOld() {
+  if (!state.date) return 0;
+  const d = today();
+  const birth = new Date(state.date);
+  birth.setHours(0,0,0,0);
+  return Math.floor((d - birth) / 86400000);
+}
+
+function getDaysToDue() {
+  if (!state.date) return 0;
+  const d = today();
+  const due = new Date(state.date);
+  due.setHours(0,0,0,0);
+  return Math.ceil((due - d) / 86400000);
+}
+
+function getBirthDate() {
+  // If it's a due date, return today as birth (for schedule purposes)
+  if (state.isDueDate) return today();
+  return state.date;
+}
+
+function formatDateJP(d) {
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+}
+
+function padZero(n) { return n < 10 ? '0'+n : ''+n; }
+
+function formatTime(totalMinutes) {
+  const h = Math.floor(totalMinutes / 60) % 24;
+  const m = totalMinutes % 60;
+  return `${padZero(h)}:${padZero(m)}`;
+}
+
+function getBabyEmoji() {
+  if (state.gender === 'boy') return '👦';
+  if (state.gender === 'girl') return '👧';
+  return '👶';
+}
+
+function getAgeLabel(daysOld) {
+  if (daysOld < 0) return '生まれる前';
+  if (daysOld === 0) return '今日が誕生日！🎊';
+  if (daysOld < 7) return `生後 ${daysOld} 日`;
+  if (daysOld < 30) {
+    const weeks = Math.floor(daysOld / 7);
+    const days = daysOld % 7;
+    return days > 0 ? `生後 ${weeks} 週 ${days} 日` : `生後 ${weeks} 週`;
+  }
+  if (daysOld < 365) {
+    const months = Math.floor(daysOld / 30);
+    const days = daysOld - months * 30;
+    return days > 5 ? `生後 約${months}ヶ月` : `生後 ${months}ヶ月`;
+  }
+  const years = Math.floor(daysOld / 365);
+  const rem = daysOld - years * 365;
+  const months = Math.floor(rem / 30);
+  return months > 0 ? `${years}歳 ${months}ヶ月` : `${years}歳`;
+}
+
+// ════════════════════════════════════════════
+// EVENTS DATA
+// ════════════════════════════════════════════
+function getEvents() {
+  const birth = state.isDueDate ? state.date : state.date;
+  const refDate = state.isDueDate ? state.date : state.date; // use actual birth/due date
+
+  function daysAfterBirth(n) {
+    const d = new Date(refDate);
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+
+  const events = [];
+
+  if (!state.isDueDate) {
+    // Post-birth events
+    events.push({
+      name: 'お七夜・命名式',
+      emoji: '✨',
+      date: daysAfterBirth(7),
+      desc: '生後7日目に赤ちゃんの名前を披露するお祝い。命名書に名前を書き、家族でお祝いをします。',
+      warning: null,
+      important: true
+    });
+
+    events.push({
+      name: '出生届の提出',
+      emoji: '📋',
+      date: daysAfterBirth(14),
+      desc: '生後14日以内に市区町村の役所へ届け出が必要です。父か母、または代理人が提出できます。',
+      warning: '⚠️ 期限を過ぎると「5万円以下の過料」が科される場合があります。早めに提出を！',
+      important: true
+    });
+
+    events.push({
+      name: '1ヶ月健診',
+      emoji: '🏥',
+      date: daysAfterBirth(30),
+      desc: '赤ちゃんの成長確認と、ママの産後健診も同時に行われることが多いです。',
+      warning: null,
+      important: false
+    });
+
+    const shrineDay = state.gender === 'girl' ? 33 : 31;
+    events.push({
+      name: 'お宮参り',
+      emoji: '⛩️',
+      date: daysAfterBirth(shrineDay),
+      desc: `${state.gender === 'girl' ? '女の子は生後33日目' : '男の子は生後31日目'}が目安。赤ちゃんの誕生と健康を神様に報告するお参りです。地域によって日数が異なります。`,
+      warning: null,
+      important: false
+    });
+
+    events.push({
+      name: 'お食い初め（百日祝い）',
+      emoji: '🍱',
+      date: daysAfterBirth(100),
+      desc: '生後100日目のお祝い。「一生食べ物に困らないように」と願いを込めて、赤ちゃんに食べるまねをさせます。',
+      warning: null,
+      important: false
+    });
+
+    // 初節句
+    events.push(getFirstSekku(refDate));
+
+    // 1歳誕生日
+    const firstBD = new Date(refDate);
+    firstBD.setFullYear(firstBD.getFullYear() + 1);
+    events.push({
+      name: '1歳のお誕生日 🎂',
+      emoji: '🎉',
+      date: firstBD,
+      desc: '初めての誕生日！一升餅を背負わせたり、「選び取り」でこれからの才能を占ったりと楽しいお祝いを。',
+      warning: null,
+      important: false
+    });
+
+  } else {
+    // Pre-birth events
+    events.push({
+      name: '出産予定日 🌸',
+      emoji: '🌸',
+      date: state.date,
+      desc: 'いよいよ赤ちゃんに会える日！前後2週間のずれは一般的です。入院バッグを早めに準備しておきましょう。',
+      warning: null,
+      important: true
+    });
+
+    // Add some key prenatal milestones
+    const due = state.date;
+    const daysToDue = getDaysToDue();
+
+    if (daysToDue > 30) {
+      const prep = new Date(due);
+      prep.setDate(prep.getDate() - 30);
+      events.push({
+        name: '入院バッグの準備',
+        emoji: '🎒',
+        date: prep,
+        desc: '予定日1ヶ月前を目安に、入院に必要なものをまとめておきましょう。',
+        warning: null,
+        important: true
+      });
+    }
+
+    if (daysToDue > 7) {
+      const regName = new Date(due);
+      regName.setDate(regName.getDate() + 14);
+      events.push({
+        name: '出生届の提出期限',
+        emoji: '📋',
+        date: regName,
+        desc: '生後14日以内に市区町村の役所へ提出が必要です。',
+        warning: '⚠️ 期限を過ぎると「5万円以下の過料」が科される場合があります。',
+        important: true
+      });
+    }
+  }
+
+  return events.sort((a, b) => a.date - b.date);
+}
+
+function getFirstSekku(birthDate) {
+  const isGirl = state.gender === 'girl';
+  const isUnknown = state.gender === 'unknown';
+
+  const month = isGirl ? 2 : 4;
+  const day = isGirl ? 3 : 5;
+  const name = isGirl ? 'ひな祭り（初節句）🎎' : '端午の節句（初節句）🎏';
+  const emoji = isGirl ? '🎎' : '🎏';
+  const desc = isGirl
+    ? '女の子の健やかな成長を願うお祭り。ひな人形を飾って、ちらし寿司などでお祝いします。'
+    : '男の子の健やかな成長を願うお祝い。兜や鯉のぼりを飾って、柏餅などでお祝いします。';
+
+  let year = birthDate.getFullYear();
+  let sekkuDate = new Date(year, month, day);
+  const daysDiff = (sekkuDate - birthDate) / 86400000;
+
+  if (daysDiff < 30) {
+    sekkuDate = new Date(year + 1, month, day);
+  }
+
+  if (isUnknown) {
+    return {
+      name: '初節句',
+      emoji: '🎏🎎',
+      date: sekkuDate,
+      desc: '3月3日（女の子）または5月5日（男の子）に行われる初節句のお祝い。',
+      warning: null,
+      important: false
+    };
+  }
+
+  return { name, emoji, date: sekkuDate, desc, warning: null, important: false };
+}
+
+// ════════════════════════════════════════════
+// DAILY SCHEDULE
+// ════════════════════════════════════════════
+function generateDailySchedule() {
+  const items = [];
+
+  // Milk: every 3 hours
+  for (let h = 0; h < 24; h += 3) {
+    items.push({ minuteOfDay: h * 60, type: 'milk', emoji: '🍼', title: 'ミルク・授乳', sub: '約10〜15分' });
+  }
+
+  // Diaper pee: every 2 hours (offset by 1 hour)
+  for (let h = 1; h < 24; h += 2) {
+    items.push({ minuteOfDay: h * 60, type: 'diaper-pee', emoji: '💧', title: 'おむつチェック', sub: 'おしっこ確認' });
+  }
+
+  // Diaper poo: 2x/day
+  items.push({ minuteOfDay: 10 * 60, type: 'diaper-poo', emoji: '💩', title: 'うんちチェック', sub: '午前の確認' });
+  items.push({ minuteOfDay: 18 * 60, type: 'diaper-poo', emoji: '💩', title: 'うんちチェック', sub: '夕方の確認' });
+
+  return items.sort((a, b) => a.minuteOfDay - b.minuteOfDay);
+}
+
+// ════════════════════════════════════════════
+// CHECKLIST DATA
+// ════════════════════════════════════════════
+function getPregnancyChecklist() {
+  return [
+    {
+      section: '妊娠前半（〜20週）',
+      items: [
+        { id: 'p1', text: '産婦人科・産院を決める', sub: '人気の病院は早めに予約を' },
+        { id: 'p2', text: '母子手帳を受け取る', sub: '市区町村の役所・保健センターへ' },
+        { id: 'p3', text: '出産育児一時金の申請確認', sub: '健康保険から約50万円の給付あり' },
+        { id: 'p4', text: '育児休業の申請（職場）', sub: '産後8週間は就業禁止（産前6週も取得可能）' },
+      ]
+    },
+    {
+      section: '妊娠後半（21〜36週）',
+      items: [
+        { id: 'p5', text: '出産準備品を揃える', sub: 'ベビーベッド、チャイルドシート、肌着など' },
+        { id: 'p6', text: '入院バッグを準備する', sub: '母子手帳・保険証・パジャマなど' },
+        { id: 'p7', text: 'ベビー用品のリサーチ', sub: 'チャイルドシートは必須！取り付け確認も' },
+        { id: 'p8', text: '産後のサポート体制を整える', sub: 'パートナー・実家・産後ヘルパーなど' },
+      ]
+    },
+    {
+      section: '出産直前（37週〜）',
+      items: [
+        { id: 'p9', text: '入院バッグの最終確認', sub: 'いつでも出発できるよう玄関付近に' },
+        { id: 'p10', text: '緊急連絡先リストを作成', sub: '病院・家族・パートナーの連絡先をまとめる' },
+        { id: 'p11', text: '産院までのルート確認', sub: '夜間・週末の移動手段も確認しておく' },
+      ]
+    }
+  ];
+}
+
+function getPostbirthChecklist(daysOld) {
+  return [
+    {
+      section: '出生直後（〜2週間）',
+      items: [
+        { id: 'b1', text: '出生届の提出', sub: '14日以内・市区町村役所へ', urgent: daysOld >= 10 && daysOld <= 14 },
+        { id: 'b2', text: '健康保険への加入手続き', sub: '生後2週間を目安に' },
+        { id: 'b3', text: '児童手当の申請', sub: '生後15日以内に申請すると翌月から支給' },
+      ]
+    },
+    {
+      section: '1ヶ月以内',
+      items: [
+        { id: 'b4', text: '1ヶ月健診を受ける', sub: 'ママの産後健診も同時に' },
+        { id: 'b5', text: 'ビタミンKシロップ（3回目）', sub: '1ヶ月健診時に投与されます' },
+      ]
+    },
+    {
+      section: '予防接種スケジュール',
+      items: [
+        { id: 'v1', text: 'BCG（結核）', sub: '生後5〜8ヶ月 ※早めに確認を' },
+        { id: 'v2', text: 'ロタウイルスワクチン', sub: '生後6〜14週での開始が必要（期限あり）' },
+        { id: 'v3', text: 'ヒブ・小児肺炎球菌・4種混合', sub: '生後2ヶ月から開始推奨' },
+        { id: 'v4', text: 'B型肝炎ワクチン', sub: '生後2ヶ月から、1歳未満に3回接種' },
+      ]
+    }
+  ];
+}
+
+// ════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════
+function renderApp() {
+  const daysOld = getDaysOld();
+  const isPregnancy = state.isDueDate;
+
+  // Header
+  document.getElementById('header-avatar').textContent = isPregnancy ? '🤰' : getBabyEmoji();
+  document.getElementById('header-name').textContent = state.name ? state.name + 'ちゃん' : '赤ちゃん';
+
+  if (isPregnancy) {
+    const days = getDaysToDue();
+    document.getElementById('age-badge').textContent = `予定日まで ${days} 日`;
+  } else {
+    document.getElementById('age-badge').textContent = getAgeLabel(daysOld);
+  }
+
+  document.getElementById('header-date').textContent = '📅 ' + formatDateJP(new Date());
+
+  renderStats();
+  renderSchedule();
+  renderEvents();
+  renderChecklist();
+}
+
+function renderStats() {
+  const daysOld = getDaysOld();
+  const isPregnancy = state.isDueDate;
+  const strip = document.getElementById('stats-strip');
+
+  if (isPregnancy) {
+    const daysToDue = getDaysToDue();
+    const weeksToDue = Math.ceil(daysToDue / 7);
+    strip.innerHTML = `
+      <div class="stat-chip">
+        <span class="stat-num">🌸</span>
+        <span class="stat-lbl">もうすぐ</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-num">${daysToDue}</span>
+        <span class="stat-lbl">日後に出産</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-num">${weeksToDue}</span>
+        <span class="stat-lbl">週間後</span>
+      </div>
+    `;
+  } else {
+    const weeks = Math.floor(daysOld / 7);
+    const months = Math.floor(daysOld / 30);
+    strip.innerHTML = `
+      <div class="stat-chip">
+        <span class="stat-num">${daysOld}</span>
+        <span class="stat-lbl">日目</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-num">${weeks}</span>
+        <span class="stat-lbl">週目</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-num">${months}</span>
+        <span class="stat-lbl">ヶ月</span>
+      </div>
+    `;
+  }
+}
+
+function renderSchedule() {
+  const container = document.getElementById('tab-schedule');
+  const isPregnancy = state.isDueDate;
+
+  if (isPregnancy) {
+    const days = getDaysToDue();
+    const due = state.date;
+    container.innerHTML = `
+      <div class="preg-banner">
+        <div class="pb-emoji">🤰</div>
+        <div class="pb-title">もうすぐ赤ちゃんに会える！</div>
+        <div class="big-countdown">
+          <span class="num">${days}</span>
+          <span class="unit">日後</span>
+        </div>
+        <div class="pb-sub">予定日：${formatDateJP(due)}</div>
+      </div>
+      <div class="section-header">
+        <h3>👶 出産後のスケジュール（予定）</h3>
+      </div>
+      <p style="font-size:13px; color: var(--text-light); margin-bottom:16px; line-height:1.6;">
+        赤ちゃんが生まれたら、こんなスケジュールになります。今のうちに心の準備を！
+      </p>
+      ${renderPreviewSchedule()}
+    `;
+    return;
+  }
+
+  const viewDate = new Date();
+  viewDate.setHours(0,0,0,0);
+  viewDate.setDate(viewDate.getDate() + currentDateOffset);
+
+  const isToday = currentDateOffset === 0;
+  const dayLabel = isToday ? '今日' : formatDateJP(viewDate);
+  const daysSince = Math.floor((viewDate - new Date(state.date).setHours(0,0,0,0)) / 86400000) + (state.isDueDate ? 0 : 0);
+  const daysOld = Math.floor((viewDate - new Date(state.date)) / 86400000);
+
+  const schedule = generateDailySchedule();
+  const now = new Date();
+  const currentMinute = isToday ? now.getHours() * 60 + now.getMinutes() : -1;
+
+  // Find current/next item
+  let insertedNow = false;
+
+  const itemsHtml = schedule.map(item => {
+    const isPast = isToday && item.minuteOfDay < currentMinute;
+    const isNow = isToday && !insertedNow && item.minuteOfDay >= currentMinute;
+
+    let nowMarker = '';
+    if (isNow && !insertedNow) {
+      insertedNow = true;
+      if (isToday) {
+        nowMarker = `
+          <div class="now-indicator">
+            <div class="now-label">NOW</div>
+            <div style="flex:1; height:2px; background:#E05F82; margin-left:12px; border-radius:1px;"></div>
+          </div>
+        `;
+      }
+    }
+
+    return `
+      ${nowMarker}
+      <div class="timeline-item ${isPast ? 'past' : ''}">
+        <div class="timeline-time">${formatTime(item.minuteOfDay)}</div>
+        <div class="timeline-dot ${item.type}">${item.emoji}</div>
+        <div class="timeline-info">
+          <div class="tl-title">${item.title}</div>
+          <div class="tl-sub">${item.sub}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="timeline-date-nav">
+      <button class="date-nav-btn" onclick="changeDay(-1)">◀</button>
+      <div class="date-nav-label">
+        <div class="day-label">${dayLabel}</div>
+        <div class="day-sub">${daysOld >= 0 ? `生後${daysOld}日目` : '出生前'}</div>
+      </div>
+      <button class="date-nav-btn" onclick="changeDay(1)">▶</button>
+    </div>
+    <div class="timeline-list">${itemsHtml}</div>
+    <div class="vaccine-note" style="margin-top:20px;">
+      💡 このスケジュールは新生児の目安です。赤ちゃんのペースに合わせて調整してください。空腹のサインを見逃さないように！
+    </div>
+  `;
+}
+
+function renderPreviewSchedule() {
+  const schedule = generateDailySchedule().slice(0, 8);
+  const itemsHtml = schedule.map(item => `
+    <div class="timeline-item">
+      <div class="timeline-time">${formatTime(item.minuteOfDay)}</div>
+      <div class="timeline-dot ${item.type}">${item.emoji}</div>
+      <div class="timeline-info">
+        <div class="tl-title">${item.title}</div>
+        <div class="tl-sub">${item.sub}</div>
+      </div>
+    </div>
+  `).join('');
+
+  return `<div class="timeline-list">${itemsHtml}<div style="text-align:center; padding:12px; font-size:12px; color:var(--text-light);">...1日中続きます</div></div>`;
+}
+
+function changeDay(delta) {
+  currentDateOffset += delta;
+  renderSchedule();
+}
+
+function renderEvents() {
+  const container = document.getElementById('tab-events');
+  const events = getEvents();
+  const now = today();
+
+  const cardsHtml = events.map(ev => {
+    const diffDays = Math.round((ev.date - now) / 86400000);
+    let status, chipClass, chipLabel;
+
+    if (diffDays < 0) {
+      status = 'past';
+      chipClass = 'chip-past';
+      chipLabel = `${Math.abs(diffDays)}日前`;
+    } else if (diffDays <= 7) {
+      status = 'soon';
+      chipClass = 'chip-soon';
+      chipLabel = diffDays === 0 ? '今日！🎊' : `あと ${diffDays} 日`;
+    } else if (diffDays <= 30) {
+      status = 'upcoming';
+      chipClass = 'chip-upcoming';
+      chipLabel = `あと ${diffDays} 日`;
+    } else {
+      status = 'future';
+      chipClass = 'chip-future';
+      chipLabel = `あと ${diffDays} 日`;
+    }
+
+    return `
+      <div class="event-card ${status}">
+        <div class="event-emoji-wrap">${ev.emoji}</div>
+        <div class="event-body">
+          <div class="ev-title">${ev.name}</div>
+          <div class="ev-date">${formatDateJP(ev.date)}</div>
+          <span class="countdown-chip ${chipClass}">${chipLabel}</span>
+          <div class="ev-desc">${ev.desc}</div>
+          ${ev.warning ? `<div class="ev-warning">${ev.warning}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="section-header">
+      <h3>🎉 イベント・行事</h3>
+      <span class="section-badge">${events.length}件</span>
+    </div>
+    ${cardsHtml}
+  `;
+}
+
+function renderChecklist() {
+  const container = document.getElementById('tab-checklist');
+  const isPregnancy = state.isDueDate;
+  const daysOld = getDaysOld();
+
+  const checklist = isPregnancy ? getPregnancyChecklist() : getPostbirthChecklist(daysOld);
+
+  let totalItems = 0;
+  let checkedItems = 0;
+
+  const sectionsHtml = checklist.map(section => {
+    const itemsHtml = section.items.map(item => {
+      totalItems++;
+      const isChecked = state.checklistState[item.id] || false;
+      if (isChecked) checkedItems++;
+
+      return `
+        <div class="check-item ${isChecked ? 'checked' : ''}" onclick="toggleCheck('${item.id}')">
+          <div class="check-box">${isChecked ? '✓' : ''}</div>
+          <div class="check-content">
+            <div class="check-text">${item.text}${item.urgent ? ' ⚠️' : ''}</div>
+            <div class="check-sub">${item.sub}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="check-section">
+        <div class="check-section-title">${section.section}</div>
+        ${itemsHtml}
+      </div>
+    `;
+  }).join('');
+
+  const pct = totalItems > 0 ? Math.round(checkedItems / totalItems * 100) : 0;
+
+  container.innerHTML = `
+    <div class="section-header">
+      <h3>${isPregnancy ? '🤰 妊娠中の準備リスト' : '✅ 産後のチェックリスト'}</h3>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-header">
+        <span>完了したタスク</span>
+        <span>${checkedItems} / ${totalItems}</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${pct}%"></div>
+      </div>
+    </div>
+    ${sectionsHtml}
+    <div class="vaccine-note">
+      💡 予防接種は接種時期が決まっているものがあります。かかりつけの小児科に早めに相談しましょう。
+    </div>
+    <button class="reset-btn" onclick="resetApp()">⚙️ 設定をやり直す</button>
+  `;
+}
+
+function toggleCheck(id) {
+  state.checklistState[id] = !state.checklistState[id];
+  saveState();
+  renderChecklist();
+}
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+function switchTab(tab) {
+  ['schedule', 'events', 'checklist'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+}
+
+function resetApp() {
+  if (confirm('設定をリセットして最初からやり直しますか？')) {
+    localStorage.removeItem('akachan_state');
+    document.getElementById('main-app').style.display = 'none';
+    document.getElementById('setup-screen').style.display = 'flex';
+    // Reset form
+    document.getElementById('baby-name-input').value = '';
+    document.getElementById('date-input').value = '';
+    state.gender = 'unknown';
+    selectGender('unknown');
+    setDateMode('birth');
+  }
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+(function init() {
+  // Set default date to today
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  document.getElementById('date-input').value = `${y}-${m}-${day}`;
+
+  if (loadState() && state.date) {
+    renderApp();
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'block';
+  }
+})();
+</script>
+</body>
+</html>
